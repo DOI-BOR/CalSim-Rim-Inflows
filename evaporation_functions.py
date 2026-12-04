@@ -660,3 +660,83 @@ def calc_evap_NAT(s_dss_file, df_storage_data):
     # calculate and set the evaporation
     df_storage_data['NAT_evap_calculated'] = calculate_evap_data(df_storage_data['NAT'], df_evap_rates, df_area_capacity[['Capacity', 'Area']], False)
 
+
+######################################################
+#### Region : "Sacramento Other"                   ###
+######################################################
+
+def calc_evap_SHA(s_dss_file, df_storage_data):  #Calculates the evaporation amount for lake Shasta Resevoir
+  
+    ### NOTE : Evap Rate in DSS file does not match Excel (DSS file has been updated)
+       
+    df_evap_rates = read_evap_data(s_dss_file, 'ER_SHSTA') 
+    df_area_capacity = pd.DataFrame()
+    df_area_capacity['Capacity'] = df_storage_data['SHA']
+    df_area_capacity['Area'] = -0.0006*df_storage_data['SHA']**2 + 9.2406*df_storage_data['SHA'] + 1416.8
+    # calculate and set the evaporation
+    df_storage_data['SHA_evap'] = (df_evap_rates.iloc[:, 0] * df_area_capacity['Area'] ) / (12 * 1000)
+
+
+def calc_evap_CLE(s_dss_file, df_storage_data):   #Calculates the evaporation amount for Trinity Storage
+  
+    # Note : No calculation neede.  data comes from Cdec directly- extend Trinity Storage Evap using CDEC(CLE) in  Lake-Trinity_AC.csv
+  
+    df_area_capacity = pd.read_csv("./Area Capacities/Lake-Trinity_AC.csv",index_col="date")
+    df_area_capacity.index = pd.to_datetime(df_area_capacity.index)
+    df_area_capacity['TAF'] = df_area_capacity['CLE-evap (acre-feet)'] / 1000
+    # calculate and set the evaporation
+    df_storage_data["CLE_evap"] = df_area_capacity['TAF'] 
+
+def calc_evap_LEW(s_dss_file, df_storage_data):    # Calculates the evaporation amount for Lewiston-Storage
+   
+    df_evap_rates = read_evap_data(s_dss_file, 'ER_LWSTN') 
+    df_area_capacity = pd.DataFrame()
+    df_area_capacity['Capacity'] = df_storage_data['LEW']
+    df_area_capacity['Area'] = -1.9151*df_storage_data['LEW']**2 + 78.909*df_storage_data['LEW'] + 9.9285
+    # calculate and set the evaporation
+    df_storage_data['LEW_evap'] = (df_evap_rates.iloc[:, 0] * df_area_capacity['Area'] ) / (12 * 1000)
+
+    
+def calc_evap_WHI(s_dss_file, df_storage_data):  # Calculates the evaporation amount for WHISKEYTOWN RESERVOIR
+     
+    df_evap_rates = read_evap_data(s_dss_file, 'ER_WKYTN') 
+    df_area_capacity = pd.DataFrame()
+    df_area_capacity['Capacity'] = df_storage_data['WHI']
+    df_area_capacity['Area'] = -0.0298*df_storage_data['WHI']**2 + 19.785*df_storage_data['WHI'] + 167.71
+    # calculate and set the evaporation
+    df_storage_data['WHI_evap'] = (df_evap_rates.iloc[:, 0] * df_area_capacity['Area'] ) / (12 * 1000)
+       
+def calc_evap_CLAKE(s_dss_file, df_storage_data):   # Calculates the evaporation amount for Clear Lake
+
+    # NOTE : No calcvulation data come from source directly - extend ClearLake ET using in  ClearLake_AC.csv ((combination of differen tDataaset))
+ 
+    df_evap_rates = read_evap_data(s_dss_file, 'ER_CLRLK')
+    df_evap_rates['Feet'] = df_evap_rates['IN']/12
+    df_area_capacity = pd.read_csv("./Area Capacities/ClearLake_AC.csv",index_col="date")
+    df_area_capacity.index = pd.to_datetime(df_area_capacity.index)
+    df_area_capacity['Area'] = df_area_capacity['Area (acres)'] 
+    # calculate and set the evaporation
+    df_storage_data["11451000_evap"] = (df_area_capacity['Area'] * df_evap_rates['Feet'])/1000
+      
+    
+def calc_evap_BRY(s_dss_file, df_storage_data):   # Calculates the evaporation amount for LAKE_BERRYESSA
+   
+    # NOTE : No calculation data come from csv file - from 1975 to 2009 data doesnot follow area-capacity equation in excel sheet
+    # data direcly being read from csv file
+    df_evap_rates = read_evap_data(s_dss_file, 'ER_BRYSA')  # is not used
+    df_area_capacity = pd.read_csv("./Area Capacities/bry_AC.csv",index_col="date")
+    df_area_capacity.index = pd.to_datetime(df_area_capacity.index)
+    df_area_capacity['TAF'] = df_area_capacity['bry-evap (acre-feet)'] /1000
+    #calculate and set the evaporation
+    df_storage_data["11453900_evap"] = df_area_capacity['TAF'] 
+  
+    
+def calc_evap_INDVL(s_dss_file, df_storage_data):    # Calculates the evaporation amount for INDIAN VALLEY RESERVOIR EVAPORATION
+
+
+    df_evap_rates = read_evap_data(s_dss_file, 'ER_INDVL') 
+    df_area_capacity = pd.DataFrame()
+    df_area_capacity['Capacity'] = df_storage_data['INV']
+    df_area_capacity['Area'] = -6.60E-07*df_storage_data['INV']**4 + 5.41E-04*df_storage_data['INV']**3 + -1.763E-01*df_storage_data['INV']**2 + 35.4*df_storage_data['INV']
+    # calculate and set the evaporation
+    df_storage_data['INDVL_evap'] = (df_evap_rates.iloc[:, 0] * df_area_capacity['Area'] ) / (12 * 1000)
