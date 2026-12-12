@@ -16,7 +16,7 @@
 ## I_HON021 : c                      #I_MLC006 : c                             #I_DRC012 : c         ###
 ########################################################################################################
 
-from extension_functionsV2 import *
+from extension_functions import *
 from unimpairment_functions import *
 from rim_inflow_functions import *
 from evaporation_functions import *
