@@ -11,7 +11,7 @@ import urllib.error, urllib.request
 import os
 
 
-def s_curve_disaggregation(df_x_data, df_y_data, i_x_start_year, i_x_end_year, i_y_start_year, i_y_end_year, b_use_all_y=False):
+def s_curve_disaggregation(df_x_data, df_y_data, i_x_start_year, i_x_end_year, i_y_start_year, i_y_end_year, b_use_all_y=False, exclude_from_regression=None):
     """
     Takes in the x data and the y data and generated a full timeseries of synthetic y data.
     This is meant to replicate what the Excel/VBA does for the S-Curve disaggregation.
@@ -31,7 +31,9 @@ def s_curve_disaggregation(df_x_data, df_y_data, i_x_start_year, i_x_end_year, i
         End year of y data to use
     b_use_all_y: bool
         Whether to use all y data or just the section in the Y years
-
+    exclude_from_regression: list
+        excludes the list of specified years from the years of available df_current_data between i_x_start_year to i_final_year from the linear regression
+    
     Returns
     -------
     df_y_data_output: dataframe
@@ -51,10 +53,10 @@ def s_curve_disaggregation(df_x_data, df_y_data, i_x_start_year, i_x_end_year, i
 
     # trim the x data to just the specified years
     df_x_data = df_x_data.loc[i_x_start_year:i_x_end_year,:]
-
+    
     # trim the y data to only the x years incase the y is longer for some reason
     df_y_data = df_y_data.loc[i_x_start_year:i_x_end_year, :]
-
+    
     # first we want the x value monthly average for just the years of y data we want to keep
     dl_x_month_avgs = [0] + df_x_data.loc[i_y_start_year:i_y_end_year, :].mean(axis=0).tolist()
 
@@ -88,7 +90,7 @@ def s_curve_disaggregation(df_x_data, df_y_data, i_x_start_year, i_x_end_year, i
     # now for every value in df_x_cumulative_proportions, we want the smallest value in dl_x_avg_cumulative_proportions that is greater than or equal to the value
     # np.searchsorted does this with side set to 'left' for a greater than or equal to
     il_indices = np.searchsorted(dl_x_avg_cumulative_proportions, df_x_cumulative_proportions, side='left')
-
+    
     # now if we ever had any that landed at the end they would be set to len(dl_x_avg_cumulative_proportions) but we want them to be len(dl_x_avg_cumulative_proportions) - 1 so we don't go out of bounds
     il_indices = np.clip(il_indices, 0, len(dl_x_avg_cumulative_proportions) - 1)
 
@@ -103,18 +105,31 @@ def s_curve_disaggregation(df_x_data, df_y_data, i_x_start_year, i_x_end_year, i
     # these are the scaled version of the df_x_cumulative_proportions numbers
     df_y_cumulative_proportions = dl_y_avg_cumulative_proportions[il_indices- 1] + df_factors * (dl_y_avg_cumulative_proportions[il_indices] - dl_y_avg_cumulative_proportions[il_indices- 1])
 
-    # now we will fit a linear regression on all the data we have y data for even if it's larger than the y window
+    # now we will fit a linear regression on all the y data we have (even beyond the y window) and also exclude some years if specified
     # first get the year totals
     df_x_year_totals = pd.DataFrame(df_x_data.sum(axis=1))
     df_y_year_totals = pd.DataFrame(df_y_data.sum(axis=1))
 
+    # Default regression years are all available Y years
+    regression_years = df_y_year_totals.index.tolist()
+
+    # Remove any excluded years
+    if exclude_from_regression is not None:
+        regression_years = [
+            yr for yr in regression_years
+            if yr not in exclude_from_regression
+        ]
+    #print(regression_years)  ###qaqc
+
     # fit a model and get the slope and intercept
     o_lin_model = LinearRegression()
-    o_lin_model.fit(df_x_year_totals.loc[df_y_year_totals.index,], df_y_year_totals)
+    o_lin_model.fit(df_x_year_totals.loc[regression_years], df_y_year_totals.loc[regression_years])
     d_slope = o_lin_model.coef_[0][0]
     d_intercept = o_lin_model.intercept_[0]
-
+    print(d_slope)   ###qaqc
+    print(d_intercept)   ###qaqc
     # get the scaled y yearly totals
+
     df_y_year_totals_scaled = df_x_year_totals * d_slope + d_intercept
 
     # multiply df_y_cumulative_proportions byt the scaled yearly totals to get df_y_cumulative_totals which is the equivalent of df_x_data after the cumulative sum
@@ -126,9 +141,11 @@ def s_curve_disaggregation(df_x_data, df_y_data, i_x_start_year, i_x_end_year, i
     # put the range of original y to keep back in
     df_y_data_output = df_y_data_synthetic.copy()
 
-    # if df_y_data, put all y data back in
+    # if df_y_data, put all y data back in     ,  Fix for special cases where X does not extend all the way to the end
     if b_use_all_y:
         df_y_data_output.loc[df_y_data.index, :] = df_y_data
+        #if df_y_data_org.index.max() > df_y_data_output.index.max():
+        #    df_y_data_output = pd.concat([df_y_data_output,df_y_data_org.loc[df_y_data_org.index > df_y_data_output.index.max()]])
 
     # otherwise just the y years range
     else:
@@ -863,7 +880,7 @@ def read_previous_data(s_path, df_new_data):
 
 
 def extend_data(df_reference_data, df_current_data, df_extended_data, df_synthetic_data,
-                i_y_start_year, i_y_end_year, b_use_all_y_data, s_name, i_x_start_year=1922, i_final_year=2021):
+                i_y_start_year, i_y_end_year, b_use_all_y_data, s_name, i_x_start_year=1922, i_final_year=2021, exclude_from_regression=None):
 
     """
     Extends data using the s-curve disaggregation. Also creates the plots and saves the data into dataframes.
@@ -888,6 +905,9 @@ def extend_data(df_reference_data, df_current_data, df_extended_data, df_synthet
         Name of current station
     i_final_year: int
         Final year for the x data
+    exclude_from_regression: list
+        excludes the list of specified years from the years of available df_current_data between i_x_start_year to i_final_year from the linear regression
+
 
     Returns
     -------
@@ -899,7 +919,7 @@ def extend_data(df_reference_data, df_current_data, df_extended_data, df_synthet
                                                                         df_current_data,
                                                                         i_x_start_year, i_final_year,
                                                                         i_y_start_year, i_y_end_year,
-                                                                        b_use_all_y_data)
+                                                                        b_use_all_y_data, exclude_from_regression=exclude_from_regression)
     # generate the comparison plots
     s_curve_comparison_plots(df_curr_final_data, df_curr_synthetic_data,
                              timeseries_to_monthly(df_reference_data), timeseries_to_monthly(df_current_data),
