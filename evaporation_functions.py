@@ -8,6 +8,9 @@ from pydsstools.heclib.utils import dss_logging
 dss_logging.config(level='None')
 
 
+dss_files = dict()
+
+
 def read_evap_data(s_path, s_b_part):
     """
     Reads in the evap rates from the evap DSS file
@@ -23,9 +26,13 @@ def read_evap_data(s_path, s_b_part):
     df_dss_data: dataframe
         Data from the DSS file corresponding to the B part
     """
+    global dss_files
 
-    # open the DSS file
-    o_file = HecDss.Open(s_path)
+    # open the DSS file; cache previously open files (we're basically
+    # only opening one file, so best to cache it)
+    if s_path not in dss_files:
+        dss_files[s_path] = HecDss.Open(s_path)
+    o_file = dss_files[s_path]
 
     # get the potential paths for this b part
     ls_paths = o_file.search_path(f"/CALSIM/{s_b_part}/EVAPORATION-RATE/*/*/*/")
@@ -817,61 +824,6 @@ def calc_evap_JNKSN(s_dss_file, df_storage_data):
                                                         df_area_capacity[['Capacity', 'Area']], True)
 
 
-def calc_evap_JKSMD_I_NFY029(s_dss_file, df_storage_data):
-    """
-    Calculate the evaporation amount for Jackson Meadows Reservoir. Follows the logic in CS3_I_NFY029_Rev2022G. Updated to WY21 using calibrated evaporation rate ER_JKSMD from 'CS3_ER_JKSMD_rev1.xls
-
-    Parameters
-    ----------
-    s_dss_file: str
-        Path to DSS file with evaporation rates
-    df_storage_data: dataframe
-        Storage data containing the reservoir
-
-    Returns
-    -------
-    None
-    """
-
-    # get the evap rates from the dss file
-    df_evap_rates = read_evap_data(s_dss_file, 'ER_JKSMD')
-
-    # read in the area capacity table
-    df_area_capacity = pd.read_csv(r"./Area Capacities/JKSMD_AC_I_NFY029.csv")
-
-    # get the TAF capacity
-    df_area_capacity['TAF'] = df_area_capacity['Capacity (acre-feet)'] / 1000
-
-    # the sheet gets the averages for each neighboring set of points and uses those
-    df_area_capacity['Elevation'] = (df_area_capacity['Elevation (ft)'] + df_area_capacity['Elevation (ft)'].shift(1)) / 2
-    df_area_capacity['Capacity'] = (df_area_capacity['TAF'] + df_area_capacity['TAF'].shift(1)) / 2
-
-    # fill NAs with zero as the sheet does, this will populate the first row
-    df_area_capacity.iloc[0, :] = df_area_capacity.iloc[0].fillna(0)
-
-    # area = diff in capacity/ diff in elevation (ac-ft/ft=ac)
-    df_area_capacity['Area'] = (
-        df_area_capacity['Capacity (acre-feet)'].shift(1) - df_area_capacity['Capacity (acre-feet)']
-    ) / (
-        df_area_capacity['Elevation (ft)'].shift(1) - df_area_capacity['Elevation (ft)']
-    )
-
-    # again fill first row (lowest elevation) with zeros
-    df_area_capacity.iloc[0, :] = df_area_capacity.iloc[0].fillna(0)
-
-    # make sure none of the areas are above a maximum of 938
-    df_area_capacity.loc[df_area_capacity['Area'] > 938, 'Area'] = 938
-
-    # make sure the areas are monotonically increasing
-    df_area_capacity["Area"] = df_area_capacity["Area"].cummax()
-
-    # add a row for the maximum
-    df_area_capacity.loc[len(df_area_capacity), ['Capacity', 'Area']] = [71.0, 938]
-
-    # calculate and set the evaporation
-    df_storage_data['JKSMD_evap_I_NFY029'] = calculate_evap_data(df_storage_data.loc[:, "11407800_I_NFY029"], df_evap_rates, df_area_capacity[['Capacity', 'Area']], b_set_zeros=True)
-
-
 def calc_evap_JKSMD(s_dss_file, df_storage_data):
     """
     Calculate the evaporation amount for Jackson Meadows Reservoir. Follows the logic in CS3_I_JKSMD_Rev2022G. Updated to WY21 using calibrated evaporation rate ER_JKSMD from 'CS3_ER_JKSMD_rev1.xls
@@ -995,7 +947,7 @@ def calc_evap_FRNCH(s_dss_file, df_storage_data):
     df_area_capacity["Area"] = df_area_capacity["Area"].cummax()
 
     # calculate and set the evaporation
-    df_storage_data['FRNCH_evap'] = calculate_evap_data(df_storage_data.loc[:, "11414400_I_FRNCH"], df_evap_rates, df_area_capacity[['Capacity', 'Area']], b_set_zeros=True)
+    df_storage_data['FRNCH_evap'] = calculate_evap_data(df_storage_data.loc[:, "11414400"], df_evap_rates, df_area_capacity[['Capacity', 'Area']], b_set_zeros=True)
 
 
 def calc_evap_FRDYC(s_dss_file, df_storage_data):
@@ -1040,7 +992,7 @@ def calc_evap_FRDYC(s_dss_file, df_storage_data):
     df_storage_data['FRDYC_evap'] = calculate_evap_data(df_storage_data.loc[:, "11414090"], df_evap_rates, df_area_capacity[['Capacity', 'Area']], b_set_zeros=True)
 
 
-def calc_evap_RLLNS(s_dss_file, df_storage_data, s_data_suffix=""):
+def calc_evap_RLLNS(s_dss_file, df_storage_data):
     """
     Calculate the evaporation amount for Rollins Reservoir. Follows the logic in CS3_I_RLLNS_Rev2022G. Updated to WY21 using calibrated evaporation rate ER_RLLNS from 'CS3_ER_RLLNS_rev1.xls
 
@@ -1050,8 +1002,6 @@ def calc_evap_RLLNS(s_dss_file, df_storage_data, s_data_suffix=""):
         Path to DSS file with evaporation rates
     df_storage_data: dataframe
         Storage data containing the reservoir
-    s_data_suffix: str
-        Suffix to add while accessing data (if there is duplicate data for the storage)
 
     Returns
     -------
@@ -1072,15 +1022,15 @@ def calc_evap_RLLNS(s_dss_file, df_storage_data, s_data_suffix=""):
     df_area_capacity.iloc[0, :] = df_area_capacity.iloc[0].fillna(0)
 
     df_area_capacity["Area"] = df_area_capacity["Area"].cummax()
-    df_storage_data.loc[:, f'RLLNS_evap{s_data_suffix}'] = calculate_evap_data(
-        df_storage_data.loc[:, f"11421800{s_data_suffix}"],
+    df_storage_data.loc[:, 'RLLNS_evap'] = calculate_evap_data(
+        df_storage_data.loc[:, "11421800"],
         df_evap_rates,
         df_area_capacity[['Capacity', 'Area']],
         b_set_zeros=True
     )
 
 
-def calc_evap_CMBIE(s_dss_file, df_storage_data, s_data_suffix=""):
+def calc_evap_CMBIE(s_dss_file, df_storage_data):
     """
     Calculate the evaporation amount for Combie Reservoir. Follows the logic in CS3_I_CMBIE_Rev2022G. Updated to WY21 using calibrated evaporation rate ER_CMBIE from 'CS3_ER_CMBIE_rev1.xls
 
@@ -1090,8 +1040,6 @@ def calc_evap_CMBIE(s_dss_file, df_storage_data, s_data_suffix=""):
         Path to DSS file with evaporation rates
     df_storage_data: dataframe
         Storage data containing the reservoir
-    s_data_suffix: str
-        Suffix to add while accessing data (if there is duplicate data for the storage)
 
     Returns
     -------
@@ -1117,15 +1065,15 @@ def calc_evap_CMBIE(s_dss_file, df_storage_data, s_data_suffix=""):
     # last 2 rows like excel
     df_area_capacity.loc[len(df_area_capacity), ['Capacity', 'Area']] = [9, 635.7075]
     df_area_capacity["Area"] = df_area_capacity["Area"].cummax()
-    df_storage_data.loc[:, f'CMBIE_evap{s_data_suffix}'] = calculate_evap_data(
-        df_storage_data.loc[:, f"LAKE_COMBIE{s_data_suffix}"],
+    df_storage_data.loc[:, 'CMBIE_evap'] = calculate_evap_data(
+        df_storage_data.loc[:, "LAKE_COMBIE"],
         df_evap_rates,
         df_area_capacity[['Capacity', 'Area']],
         b_set_zeros=False
     )
 
 
-def calc_evap_CMPFW(s_dss_file, df_storage_data, s_data_suffix=""):
+def calc_evap_CMPFW(s_dss_file, df_storage_data):
     """
     Calculate the evaporation amount for Camp Far West Reservoir. Follows the logic in CS3_I_CMBIE_Rev2022G. Updated to WY21 using calibrated evaporation rate ER_CMPFW from 'CS3_ER_CMPFW_rev1.xls
 
@@ -1135,8 +1083,6 @@ def calc_evap_CMPFW(s_dss_file, df_storage_data, s_data_suffix=""):
         Path to DSS file with evaporation rates
     df_storage_data: dataframe
         Storage data containing the reservoir
-    s_data_suffix: str
-        Suffix to add while accessing data (if there is duplicate data for the storage)
 
     Returns
     -------
@@ -1158,15 +1104,15 @@ def calc_evap_CMPFW(s_dss_file, df_storage_data, s_data_suffix=""):
 
     df_area_capacity.loc[len(df_area_capacity)-1, ['Capacity', 'Area']] = [125.0, 2050]
     df_area_capacity["Area"] = df_area_capacity["Area"].cummax()
-    df_storage_data.loc[:, f'CMPFW_evap{s_data_suffix}'] = calculate_evap_data(
-        df_storage_data.loc[:, f"CAMP_FAR{s_data_suffix}"],
+    df_storage_data.loc[:, 'CMPFW_evap'] = calculate_evap_data(
+        df_storage_data.loc[:, "CAMP_FAR"],
         df_evap_rates,
         df_area_capacity[['Capacity', 'Area']],
         b_set_zeros=True
     )
 
 
-def calc_evap_OBLDB(s_dss_file, df_storage_data, s_data_suffix=""):
+def calc_evap_OBLDB(s_dss_file, df_storage_data):
     """
     Calculate the evaporation amount for Old Bullards Bar. Follows the logic in CS3_I_NBLDB_Rev2022G. Updated to WY21 using calibrated evaporation rate ER_NBLDB from 'CS3_ER_NBLDB_rev1.xls
 
@@ -1176,9 +1122,6 @@ def calc_evap_OBLDB(s_dss_file, df_storage_data, s_data_suffix=""):
         Path to DSS file with evaporation rates
     df_storage_data: dataframe
         Storage data containing the reservoir
-    s_data_suffix: str
-        Suffix to add while accessing data (if there is duplicate data for the storage)
-
     Returns
     -------
     None
@@ -1189,8 +1132,8 @@ def calc_evap_OBLDB(s_dss_file, df_storage_data, s_data_suffix=""):
 
     df_area_capacity = pd.read_csv(r"./Area Capacities/OBLDB_AC.csv")
     # area and capacity fom Bulletin 17, no need to process anything
-    df_storage_data.loc[:, f'OBLDB_evap{s_data_suffix}'] = calculate_evap_data(
-        df_storage_data.loc[:, f"OLD_BULLARDS{s_data_suffix}"],
+    df_storage_data.loc[:, 'OBLDB_evap'] = calculate_evap_data(
+        df_storage_data.loc[:, "OLD_BULLARDS_BAR"],
         df_evap_rates,
         df_area_capacity[['Capacity', 'Area']],
         b_set_zeros=True
@@ -1219,7 +1162,7 @@ def calc_evap_NBLDB(s_dss_file, df_storage_data):
     df_area_capacity = pd.read_csv(r"./Area Capacities/NBLDB_AC.csv")
     # area and capacity fom Bulletin 17, no need to process anything
     df_storage_data.loc[:, f'NBLDB_evap'] = calculate_evap_data(
-        df_storage_data.loc[:, "11413515_I_NBLDB"],
+        df_storage_data.loc[:, "11413515"],
         df_evap_rates,
         df_area_capacity[['Capacity', 'Area']],
         b_set_zeros=True
@@ -1364,7 +1307,7 @@ def calc_evap_SCOTF(s_dss_file, df_storage_data):
     df_area_capacity['Area'] = df_area_capacity['Area (acres)']
     df_area_capacity["Area"] = df_area_capacity["Area"].cummax()
     df_storage_data.loc[:, f'SCOTF_evap'] = calculate_evap_data(
-        df_storage_data["SCOTTS_FLAT_I_DER001"],
+        df_storage_data["SCOTTS_FLAT"],
         df_evap_rates,
         df_area_capacity[['Capacity', 'Area']],
         b_set_zeros=False

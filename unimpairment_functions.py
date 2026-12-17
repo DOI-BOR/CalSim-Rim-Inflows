@@ -1375,17 +1375,24 @@ def unimpaired_11409000(df_full_gauge_data):
          Unpaired flow for current station
      """
 
+    # 11409000: M YUBA R AB OREGON C NR NORTH SAN JUAN CA
+    # 11410000: M YUBA R NR NORTH SAN JUAN CA
+    # 11409500: OREGON C NR NORTH SAN JUAN  CA
+    # 11407800: JACKSON MEADOWS RESERVOIR STORAGE;
+    # 11408000: MILTON-BOWMAN TUNNEL OUTLET NR GRANITEVILLE CA
+    # JKSMD_evap: JACKSON MEADOWS RESERVOIR EVAPORATION
+
     df_11409000 = df_full_gauge_data.loc[:, "11409000"].fillna(
         df_full_gauge_data.loc[:, "11410000"] - df_full_gauge_data.loc[:, "11409500"]
     )
 
     # only until 1968
-    df_storage = df_full_gauge_data.loc[:, "11407800_I_NFY029"]
-    
+    df_storage = df_full_gauge_data.loc[:, "11407800"]
+
     df_unimpaired = unimpaired_flows(
         df_11409000,
         fl_additions=[
-            df_full_gauge_data.loc[:, "JKSMD_evap_I_NFY029"].fillna(0),
+            df_full_gauge_data.loc[:, "JKSMD_evap"].fillna(0),
             df_full_gauge_data.loc[:, "11408000"].fillna(0)
         ],
         # Gaurav: we should not fill storage with 0, we should do df_storage.diff().fillna(0)
@@ -1411,13 +1418,24 @@ def unimpaired_11416500(df_full_gauge_data, df_extended_data):
          Unpaired flow for current station
      """
 
+    # 11416500: CANYON C BL BOWMAN LK CA
+    # 11415500: BOWMAN LK NR GRANITEVILLE CA; CDEC - BOWMAN LAKE (BWN)
+    # 11414400: FRENCH LK NR CISCO CA; FRENCH LAKE (FRL)
+    # 11414440: FAUCHERIE LK NR CISCO CA
+    # 11414465: SAWMILL LK NR GRANITEVILLE CA
+    # 11416000: BOWMAN-SPAULDING CN INTAKE NR GRANITEVILLE CA
+    # 11408000: MILTON-BOWMAN TUNNEL OUTLET NR GRANITEVILLE CA
+    # BOWMN_evap: BOWMAN LAKE EVAPORATION
+    # FRNCH_evap: FRENCH LAKE EVAPORATION
+    # WILSON_CREEK: WILSON CREEK FROM NID'S DAILY DATA
+
     df_11416500 = df_full_gauge_data.loc[:, "11416500"]
 
     stor_Bowman = df_full_gauge_data.loc[:, "11415500"]
     stor_French = df_full_gauge_data.loc[:, "11414400_I_BOWMN"]
     stor_Faucherie = df_full_gauge_data.loc[:, "11414440_I_BOWMN"]
     stor_Sawmill = df_full_gauge_data.loc[:, "11414465_I_BOWMN"]
-    
+
     evap_Bowman = df_full_gauge_data.loc[:, 'BOWMN_evap']
     evap_French = df_full_gauge_data.loc[:, 'FRNCH_evap']
 
@@ -1459,6 +1477,12 @@ def unimpaired_11407900(df_full_gauge_data, df_unimpaired_data):
      df_unimpaired: dataframe
          Unpaired flow for current station
      """
+
+    # 11407900: M YUBA R BL JACKSON MDWS DAM NR SIERRA CITY CA
+    # JKSMD_evap: JACKSON MEADOWS RESERVOIR EVAPORATION
+    # 11407800: JACKSON MEADOWS RESERVOIR STORAGE
+    # 11408550: M YUBA R BL MILTON DAM CA
+
     df_unimp_11407900 = unimpaired_flows(
         df_full_gauge_data.loc[:, "11407900"],
         fl_additions=[
@@ -1486,6 +1510,14 @@ def unimpaired_11408550(df_full_gauge_data, df_extended_data):
      df_unimpaired: dataframe
          Unpaired flow for current station
      """
+
+    # 11408550: M YUBA R BL MILTON DAM CA
+    # 11408500: M YUBA R A MILTON CA
+    # JKSMD_evap: JACKSON MEADOWS RESERVOIR EVAPORATION
+    # 11408000: MILTON-BOWMAN TUNNEL OUTLET NR GRANITEVILLE CA
+    # WILSON_CREEK: WILSON CREEK FROM NID'S DAILY DATA
+    # 11407800: JACKSON MEADOWS RESERVOIR STORAGE;
+
     df_unimp_11408550 = unimpaired_flows(
         pd.DataFrame({
                 "a": df_full_gauge_data.loc[:, "11408550"],
@@ -1519,6 +1551,11 @@ def unimpaired_11409400(df_full_gauge_data):
      df_unimpaired: dataframe
          Unpaired flow for current station
      """
+
+    # 11409400: OREGON C BL LOG CABIN DAM NR CAMPTONVILLE CA
+    # 11409350: CAMPTONVILLE TU A IT NR CAMPTONVILLE CA
+    # 11408870: LOHMAN RIDGE TU A IT NR CAMPTONVILLE CA
+
     df_unimp_11409400 = unimpaired_flows(
         df_full_gauge_data.loc[:, "11409400"],
         fl_additions=[
@@ -1547,6 +1584,10 @@ def unimpaired_11409400_ext(df_full_gauge_data, df_extended_data, df_unimpaired_
      df_unimpaired: dataframe
          Unpaired flow for current station
      """
+
+    # 11409400: OREGON C BL LOG CABIN DAM NR CAMPTONVILLE CA
+    # 11409500: OREGON C NR NORTH SAN JUAN  CA
+
     df_unimp_11409400_ex = df_unimpaired_data["11409400"].copy(deep=True)
     ii_water_yr = df_full_gauge_data.index.map(lambda i: i.year + int(i.month>9))
     # TODO: copied this from excel, might have to calculate it?
@@ -1575,6 +1616,20 @@ def unimpaired_11422500(df_full_gauge_data):
      df_unimpaired: dataframe
          Unpaired flow for current station
      """
+
+    # 11422500: BEAR R BL ROLLINS DAM NR COLFAX  CA
+    # RLLNS_evap: ROLLINS RESERVOIR EVAPORATION
+    # 11422000: BEAR R CN NR COLFAX CA
+    # YB-184: LOWER BOARDMAN CANAL AT HEAD
+    # 11421725: ALTA PH NR DUTCH FLAT CA
+    # TOWLE_CANAL: TOWLE CANAL EXPORTS
+    # 11421720: BOARDMAN CN NR EMIGRANT GAP CA
+    # 11414200: S YUBA CN NR EMIGRANT GAP  CA
+    # 11414205: DEER C PH NR WASHINGTON CA
+    # 11414170: DRUM CN A TUNNEL OUTLET NR EMIGRANT GAP   CA
+    # 11426190: LAKE VALLEY CN NR EMIGRANT GAP  CA
+    # 11421800: ROLLINS RES NR COLFAX, CDEC RLL
+
     df_unimp_11422500 = unimpaired_flows(
         df_full_gauge_data.loc[:, "11422500"],
         fl_additions=[
@@ -1596,7 +1651,7 @@ def unimpaired_11422500(df_full_gauge_data):
             df_full_gauge_data.loc[:, "11426190"]
         ],
         fl_storages = [
-            df_full_gauge_data.loc[:, "11421800_I_RLLNS"].fillna(0)
+            df_full_gauge_data.loc[:, "11421800"].fillna(0)
         ]
     )
     return df_unimp_11422500
@@ -1616,6 +1671,11 @@ def unimpaired_11414100(df_full_gauge_data):
      df_unimpaired: dataframe
          Unpaired flow for current station
      """
+
+    # 11414100: FORDYCE C BL FORDYCE DAM NR CISCO CA
+    # FRDYC_evap: FORDYCE LAKE EVAPORATION
+    # 11414090: FORDYCE LK NR CISCO CA
+
     return unimpaired_flows(
         df_full_gauge_data["11414100"].clip(lower=0),
         fl_additions = [df_full_gauge_data["FRDYC_evap"]],
@@ -1637,17 +1697,25 @@ def unimpaired_11408880(df_full_gauge_data, df_extended_data):
      df_unimpaired: dataframe
          Unpaired flow for current station
      """
+
+    # 11408880: M YUBA R BL OUR HOUSE DAM CA
+    # 11408870: LOHMAN RIDGE TU A IT NR CAMPTONVILLE CA
+    # JKSMD_evap: JACKSON MEADOWS RESERVOIR EVAPORATION
+    # 11408000: MILTON-BOWMAN TUNNEL OUTLET NR GRANITEVILLE CA
+    # WILSON_CREEK: WILSON CREEK, DIVERTED INTO MILTON-BOWMAN TUNNEL
+    # 11407800: JACKSON MEADOWS RESERVOIR STORAGE;
+
     return unimpaired_flows(
         df_full_gauge_data["11408880"],
         fl_additions = [
             df_full_gauge_data["11408870"].clip(lower=0).fillna(0),
-            df_full_gauge_data["JKSMD_evap_I_NFY029"].clip(lower=0).fillna(0),
+            df_full_gauge_data["JKSMD_evap"].clip(lower=0).fillna(0),
             (
                 df_full_gauge_data["11408000"]
                 - df_extended_data["WILSON_CREEK"]
             ).clip(lower=0).fillna(0)
         ],
-        fl_storages = [df_full_gauge_data["11407800_I_NFY029"].fillna(0)]
+        fl_storages = [df_full_gauge_data["11407800"].fillna(0)]
     )
 
 
@@ -1665,6 +1733,16 @@ def unimpaired_11409000_I_MFY013(df_full_gauge_data, df_extended_data):
      df_unimpaired: dataframe
          Unpaired flow for current station
      """
+
+    # 11409000: M YUBA R AB OREGON C NR NORTH SAN JUAN CA
+    # 11410000: M YUBA R NR NORTH SAN JUAN CA
+    # 11409500: OREGON C NR NORTH SAN JUAN  CA
+    # 11408870: LOHMAN RIDGE TU A IT NR CAMPTONVILLE CA
+    # JKSMD_evap: JACKSON MEADOWS RESERVOIR EVAPORATION
+    # 11408000: MILTON-BOWMAN TUNNEL OUTLET NR GRANITEVILLE CA
+    # WILSON_CREEK: WILSON CREEK, DIVERTED INTO MILTON-BOWMAN TUNNEL
+    # 11407800: JACKSON MEADOWS RESERVOIR STORAGE;
+
     ext_11409000 = df_full_gauge_data["11409000"].fillna(
         df_full_gauge_data["11410000"] - df_full_gauge_data["11409500"]
     )
@@ -1672,20 +1750,20 @@ def unimpaired_11409000_I_MFY013(df_full_gauge_data, df_extended_data):
         ext_11409000,
         fl_additions = [
             df_full_gauge_data["11408870"].clip(lower=0).fillna(0),
-            df_full_gauge_data["JKSMD_evap_I_NFY029"].clip(lower=0).fillna(0),
+            df_full_gauge_data["JKSMD_evap"].clip(lower=0).fillna(0),
             (
                 df_full_gauge_data["11408000"]
                 - df_extended_data["WILSON_CREEK"]
             ).clip(lower=0).fillna(0)
         ],
-        fl_storages = [df_full_gauge_data["11407800_I_NFY029"].fillna(0)]
+        fl_storages = [df_full_gauge_data["11407800"].fillna(0)]
     )
 
 
 def unimpaired_11424000(df_full_gauge_data):
     """
      Calculate the unimpaired flow for USGS 11424000 BEAR R NR WHEATLAND CA
-     Follows the logic from CS3_I_SFY048_Rev2022G.xlsm
+     Follows the logic from CS3_I_CMBIE_Rev2022G.xlsm
 
      Parameters
      ----------
@@ -1696,6 +1774,24 @@ def unimpaired_11424000(df_full_gauge_data):
      df_unimpaired: dataframe
          Unpaired flow for current station
      """
+
+    # DS_CANAL_SPILLS_I_RLLNS: DS CANAL SPILLS TO WOLF CREEK AND FRENCH RAVINE (same for Rollins)
+    # DCN: DS CANAL DIVERSION FROM DEER CREEK
+    # 11424000: BEAR R NR WHEATLAND CA
+    # 11423500: BEAR R A VAN TRENT CA
+    # CFWID_DIVERSIONS: CAMP FAR WEST IRRIGATION DISTRICT DIVERSIONS
+    # CMPFW_evap: CAMP FAR WEST RESERVOIR EVAPORATION
+    # CMBIE_evap: LAKE COMBIE EVAPORATION
+    # RLLNS_evap: ROLLINS RESERVOIR EVAPORATION
+    # NID_COMBIE_DIVERSIONS: NEVADA IRRIGATION DISTRICT DIVERSIONS
+    # SSWD_DIVERSIONS: South Sutter Water District Diversions
+    # TARR_DITCH: TARR DITCH AT FRENCH RAVINE
+    # 11422000: BEAR R CN NR COLFAX CA
+    # YB-184: LOWER BOARDMAN CANAL AT HEAD
+    # 11421725: ALTA PH NR DUTCH FLAT CA
+    # TOWLE_CANAL: TOWLE CANAL EXPORTS
+    # 11421720: BOARDMAN CN NR EMIGRANT GAP CA
+
     df_DS_CanalSpills = df_full_gauge_data.loc[:, "DS_CANAL_SPILLS_I_RLLNS"].clip(lower=0).fillna(0)
     df_DS_CanalSpills.loc[:"2004-03"] = df_full_gauge_data.loc[:"2004-03", "DCN"].clip(lower=0).fillna(0) * 0.6
     df_unimp_11424000 = unimpaired_flows(
@@ -1732,9 +1828,9 @@ def unimpaired_11424000(df_full_gauge_data):
             df_full_gauge_data.loc[:, "11426190"]
         ],
         fl_storages = [
-            df_full_gauge_data.loc[:, "LAKE_COMBIE_I_RLLNS"].fillna(0),
-            df_full_gauge_data.loc[:, "CAMP_FAR_I_RLLNS"].fillna(0),
-            df_full_gauge_data.loc[:, "11421800_I_RLLNS"].fillna(0)
+            df_full_gauge_data.loc[:, "LAKE_COMBIE"].fillna(0),
+            df_full_gauge_data.loc[:, "CAMP_FAR"].fillna(0),
+            df_full_gauge_data.loc[:, "11421800"].fillna(0)
         ]
     )
     return df_unimp_11424000
@@ -1754,6 +1850,34 @@ def unimpaired_11424000_ACC(df_full_gauge_data, df_rim_inflows):
      df_unimpaired: dataframe
          Unpaired flow for current station
      """
+
+    # DS_CANAL_SPILLS_I_RLLNS: DS CANAL SPILLS TO WOLF CREEK AND FRENCH RAVINE (same for Rollins)
+    # DCN: DS CANAL DIVERSION FROM DEER CREEK
+    # 11422500: BEAR R BL ROLLINS DAM NR COLFAX  CA
+    # 11426190: LAKE VALLEY CN NR EMIGRANT GAP  CA
+    # 11414170: DRUM CN A TUNNEL OUTLET NR EMIGRANT GAP   CA
+    # 11414200: S YUBA CN NR EMIGRANT GAP  CA
+    # 11414205_I_RLLNS: Alternate Timeseries to 11414205: DEER C PH NR WASHINGTON CA
+    # 11422000: BEAR R CN NR COLFAX CA
+    # YB-184: LOWER BOARDMAN CANAL AT HEAD
+    # 11421725: ALTA PH NR DUTCH FLAT CA
+    # TOWLE_CANAL: TOWLE CANAL EXPORTS
+    # 11421720: BOARDMAN CN NR EMIGRANT GAP CA
+    # RLLNS_evap: ROLLINS RESERVOIR EVAPORATION
+    # 11421800: ROLLINS RES NR COLFAX, CDEC RLL
+    # 11424000: BEAR R NR WHEATLAND CA
+    # 11423500: BEAR R A VAN TRENT CA
+    # CFWID_DIVERSIONS: CAMP FAR WEST IRRIGATION DISTRICT DIVERSIONS
+    # CMPFW_evap: CAMP FAR WEST RESERVOIR EVAPORATION
+    # CMBIE_evap: LAKE COMBIE EVAPORATION
+    # NID_COMBIE_DIVERSIONS: NEVADA IRRIGATION DISTRICT DIVERSIONS
+    # CFWID_DIVERSIONS: CAMP FAR WEST IRRIGATION DISTRICT DIVERSIONS
+    # SSWD_DIVERSIONS: South Sutter Water District Diversions
+    # TARR_DITCH: TARR DITCH AT FRENCH RAVINE
+    # CSD: CASCADE DITCH (NID=DC102, CDEC=CSD)
+    # LAKE_COMBIE: LAKE COMBIE STORAGE
+    # CAMP_FAR: CAMP FAR WEST RESERVOIR STORAGE (CDEC CFW)
+
     df_DS_CanalSpills = df_full_gauge_data.loc[:, "DS_CANAL_SPILLS_I_RLLNS"].clip(lower=0).fillna(0)
     df_DS_CanalSpills.loc[:"2004-03"] = df_full_gauge_data.loc[:"2004-03", "DCN"].clip(lower=0).fillna(0) * 0.6
     df_rllns = df_rim_inflows.loc[:, "I_RLLNS"]
@@ -1764,7 +1888,7 @@ def unimpaired_11424000_ACC(df_full_gauge_data, df_rim_inflows):
             df_full_gauge_data.loc[:, "11414170"] * (1 - 0.078),
             (
                 df_full_gauge_data.loc[:, "11414200"]
-                -  df_full_gauge_data.loc[:, "11414205_I_CMBIE"] / (1 - 0.125)
+                -  df_full_gauge_data.loc[:, "11414205_I_RLLNS"] / (1 - 0.125)
             ).clip(lower=0).fillna(0),
         ],
         fl_subtractions =[
@@ -1785,11 +1909,7 @@ def unimpaired_11424000_ACC(df_full_gauge_data, df_rim_inflows):
         pd.DataFrame({
         "a": df_full_gauge_data.loc[:, "11424000"],
         "b": df_full_gauge_data.loc[:, "11423500"] * 1.05 - df_full_gauge_data.loc[:, "CFWID_DIVERSIONS"]
-    }).max(axis=1) - df_ext_BearBwRollins,
-        # TODO: df_ext_BearBwRollins has negative values and
-        # unimpaired_flows function removes that, which messes up the
-        # reproduction (moving it here now instead of fl_subtractions,
-        # not sure if -ve is valid)
+    }).max(axis=1),
         fl_additions=[
             df_full_gauge_data.loc[:, "CMPFW_evap"].clip(lower=0).fillna(0),
             df_full_gauge_data.loc[:, "CMBIE_evap"].clip(lower=0).fillna(0),
@@ -1800,7 +1920,7 @@ def unimpaired_11424000_ACC(df_full_gauge_data, df_rim_inflows):
         ],
         fl_subtractions = [
             df_DS_CanalSpills,
-            # df_ext_BearBwRollins # see note above
+            df_ext_BearBwRollins,
             ((
                 df_full_gauge_data.loc[:, "DCN"] - df_DS_CanalSpills
             ).clip(lower=0).fillna(0) + df_full_gauge_data.loc[:, "CSD"])*0.2*0.85
@@ -1828,6 +1948,13 @@ def unimpaired_MERLC(df_full_gauge_data):
      df_unimpaired: dataframe
          Unpaired flow for current station
      """
+
+    # LAKE_MERLE: LAKE MERLE COLLINS STORAGE (VIRGINIA RANCH DAM)
+    # MERLC_RELEASE: LAKE MERLE COLLINS CONTROLLED RELEASE (VIRGINIA RANCH DAM)
+    # MERLC_evap: LAKE MERLE COLLINS EVAPORATION
+    # 11420700: DRY C NR BROWNS VALLEY CA
+    # DRY_CREEK_DIV_I_MERLC: DRY CREEK DIVERSION INTO TENNESSEE CREEK AND SICARD FLAT
+
     # get the storage for Lake Merle
     df_stor_MCollins = df_full_gauge_data.loc[:, "LAKE_MERLE"]
     df_release_MCollins = df_full_gauge_data["MERLC_RELEASE"]
@@ -1867,6 +1994,17 @@ def unimpaired_11414250(df_full_gauge_data):
      df_unimpaired: dataframe
          Unpaired flow for current station
      """
+
+    # 11414250: S YUBA R A LANGS CROSSING NR EMIGRANT GAP CA
+    # 11414170: DRUM CN A TUNNEL OUTLET NR EMIGRANT GAP   CA
+    # 11414200: S YUBA CN NR EMIGRANT GAP  CA
+    # SPLDG_evap: SPAULDING LAKE EVAPORATION
+    # FRDYC_evap: FORDYCE LAKE EVAPORATION
+    # 11414140: LK SPAULDING NR EMIGRANT GAP CA
+    # 11414090: FORDYCE LK NR CISCO CA
+    # 11416100: Bowman-Spaulding Canal at Jordan Creek Siphon Venturi, near Emigrant Gap, CA
+    # 11416200: SPAULDING NO 3 PH NR EMIGRANT GAP CA
+
     return unimpaired_flows(
         df_full_gauge_data["11414250"].clip(lower=0),
         fl_additions = [
@@ -1891,7 +2029,7 @@ def unimpaired_11414250(df_full_gauge_data):
 def unimpaired_11417500(df_full_gauge_data):
     """
      Calculate the unimpaired flow for 11417500 S YUBA R A JONES BAR NR GRASS VALLEY CA
-     Follows the logic from CS3_I_SPLDG_Rev2022G.xlsm
+     Follows the logic from CS3_I_SFY007_Rev2022G.xlsm
 
      Parameters
      ----------
@@ -1902,10 +2040,24 @@ def unimpaired_11417500(df_full_gauge_data):
      df_unimpaired: dataframe
          Unpaired flow for current station
      """
+
+    # 11408000: MILTON-BOWMAN TUNNEL OUTLET NR GRANITEVILLE CA
+    # 11417500: S YUBA R A JONES BAR NR GRASS VALLEY CA
+    # 11414170: DRUM CN A TUNNEL OUTLET NR EMIGRANT GAP   CA
+    # 11414200: S YUBA CN NR EMIGRANT GAP  CA
+    # EXCELSIOR_DITCH: EXCELSIOR DITCH - DISCONTINUED 1967
+    # BOWMN_evap: BOWMAN LAKE EVAPORATION
+    # FRDYC_evap: FORDYCE LAKE EVAPORATION
+    # SPLDG_evap: SPAULDING LAKE EVAPORATION
+    # FRNCH_evap: FRENCH LAKE EVAPORATION
+    # 11415500: BOWMAN LK NR GRANITEVILLE CA; CDEC - BOWMAN LAKE (BWN)
+    # 11414400: FRENCH LK NR CISCO CA; FRENCH LAKE (FRL)
+    # 11414440: FAUCHERIE LK NR CISCO CA
+    # 11414465: SAWMILL LK NR GRANITEVILLE CA
+    # 11414090: FORDYCE LK NR CISCO CA
+    # 11414140: LK SPAULDING NR EMIGRANT GAP CA
+
     df_temp = df_full_gauge_data["11408000"].clip(lower=0)
-    # TODO
-    # Excel sheet for NFY007 does not have data for this station for WY 2021
-    df_temp.loc["2020-10":] = 0
     df_unimpaired = unimpaired_flows(
         df_full_gauge_data["11417500"],
         fl_additions = [
@@ -1922,7 +2074,7 @@ def unimpaired_11417500(df_full_gauge_data):
             df_full_gauge_data["11414400"].fillna(0),
             df_full_gauge_data["11414440"].fillna(0),
             df_full_gauge_data["11414465"].fillna(0),
-            df_full_gauge_data["11414090_I_SFY007"].fillna(0),
+            df_full_gauge_data["11414090"].fillna(0),
             df_full_gauge_data["11414140"].fillna(0),
         ],
         fl_subtractions = [
@@ -1934,8 +2086,11 @@ def unimpaired_11417500(df_full_gauge_data):
     # timeseries
     df_unimpaired.loc[
         df_full_gauge_data["11417500"].isna()
+        # these three are storage, so we can only propagate NA here if
+        # we use the .diff() directly insead of going through the
+        # unimpaired_flows function
         | df_full_gauge_data["11415500"].isna()
-        | df_full_gauge_data["11414090_I_SFY007"].isna()
+        | df_full_gauge_data["11414090"].isna()
         | df_full_gauge_data["11414140"].isna()
     ] = pd.NA
     return df_unimpaired
@@ -1955,6 +2110,31 @@ def unimpaired_11418000(df_full_gauge_data):
      df_unimpaired: dataframe
          Unpaired flow for current station
      """
+
+    # 11418000: YUBA R BL ENGLEBRIGHT DAM NR SMARTSVILLE CA
+    # 11414200: S YUBA CN NR EMIGRANT GAP  CA
+    # 11414170: DRUM CN A TUNNEL OUTLET NR EMIGRANT GAP   CA
+    # 11413250: SLATE C TUNNEL NR STRAWBERRY VALLEY CA
+    # BVID_DIVERSION: BVID DIVERSION N. FORK YUBA
+    # NBLDB_evap: NEW BULLARDS BAR RESERVOIR EVAPORATION
+    # OBLDB_evap: OLD BULLARDS BAR RESERVOIR EVAPORATION
+    # JKSMD_evap: JACKSON MEADOWS RESERVOIR EVAPORATION
+    # FRNCH_evap: FRENCH LAKE EVAPORATION
+    # BOWMN_evap: BOWMAN LAKE EVAPORATION
+    # FRDYC_evap: FORDYCE LAKE EVAPORATION
+    # SPLDG_evap: SPAULDING LAKE EVAPORATION
+    # ENGLB_evap: LAKE ENGLEBRIGHT EVAPORATION
+    # 11413515: NEW BULLARDS BAR RES NR NORTH SAN JUAN CA
+    # OLD_BULLARDS_BAR: OLD BULLARDS BAR RESERVOIR STORAGE
+    # 11407800: JACKSON MEADOWS RESERVOIR STORAGE;
+    # 11414400: FRENCH LK NR CISCO CA; FRENCH LAKE (FRL)
+    # 11414465: SAWMILL LK NR GRANITEVILLE CA
+    # 11414440: FAUCHERIE LK NR CISCO CA
+    # 11415500: BOWMAN LK NR GRANITEVILLE CA; CDEC - BOWMAN LAKE (BWN)
+    # 11414090_I_ENGLB: Alternative data for 11414090: FORDYCE LK NR CISCO CA
+    # 11414140: LK SPAULDING NR EMIGRANT GAP CA
+    # ENGLEBRIGHT_DAM: ENGLEBRIGHT DAM STORAGE
+
     df_unimpaired = unimpaired_flows(
         df_full_gauge_data["11418000"],
         fl_additions = [
@@ -1974,13 +2154,13 @@ def unimpaired_11418000(df_full_gauge_data):
         fl_storages = [
             df_full_gauge_data["11413515"].fillna(0),
             df_full_gauge_data["OLD_BULLARDS_BAR"].fillna(0),
-            df_full_gauge_data["11407800_I_ENGLB"].fillna(0),
+            df_full_gauge_data["11407800"].fillna(0),
             df_full_gauge_data["11414400"].fillna(0),
-            df_full_gauge_data["11414465_I_ENGLB"].fillna(0),
-            df_full_gauge_data["11414440_I_ENGLB"].fillna(0),
+            df_full_gauge_data["11414465"].fillna(0),
+            df_full_gauge_data["11414440"].fillna(0),
             df_full_gauge_data["11415500"].fillna(0),
             df_full_gauge_data["11414090_I_ENGLB"].fillna(0),
-            df_full_gauge_data["11414140_I_ENGLB"].fillna(0),
+            df_full_gauge_data["11414140"].fillna(0),
             df_full_gauge_data["ENGLEBRIGHT_DAM"].fillna(0),
         ],
     )
@@ -2001,6 +2181,20 @@ def unimpaired_NEW_BULLARDS(df_full_gauge_data):
      df_unimpaired: dataframe
          Unpaired flow for current station
      """
+
+    # BVID_DIVERSION: BVID DIVERSION N. FORK YUBA
+    # 11413500: N YUBA R BL BULLARDS BAR DAM  CA
+    # 11413520: N YUBA R BL NEW BULLARDS BAR DAM NR N SAN JUAN  CA
+    # 11413517: N YUBA R LOW FLOW REL BL NEW BULLARDS BAR DAM   CA
+    # NBLDB_SPILL: NEW BULLARD BAR SPILLS
+    # NBLDB_evap: NEW BULLARDS BAR RESERVOIR EVAPORATION
+    # OBLDB_evap: OLD BULLARDS BAR RESERVOIR EVAPORATION
+    # 11413510: NEW COLGATE PH NR FRENCH CORRAL  CA
+    # 11413250: SLATE C TUNNEL NR STRAWBERRY VALLEY CA
+    # 11413515: NEW BULLARDS BAR RES NR NORTH SAN JUAN CA
+    # OLD_BULLARDS_BAR: OLD BULLARDS BAR RESERVOIR STORAGE
+    # 11409350: CAMPTONVILLE TU A IT NR CAMPTONVILLE CA
+
     df_bvid = df_full_gauge_data["BVID_DIVERSION"].copy()
     df_bvid.loc[:"1966-09"] = 0
     df_unimpaired = unimpaired_flows(
@@ -2018,7 +2212,7 @@ def unimpaired_NEW_BULLARDS(df_full_gauge_data):
             df_full_gauge_data["11413250"].clip(lower=0).fillna(0),
         ],
         fl_storages = [
-            df_full_gauge_data["11413515_I_NBLDB"].fillna(0),
+            df_full_gauge_data["11413515"].fillna(0),
             df_full_gauge_data["OLD_BULLARDS_BAR"].fillna(0),
         ],
         fl_subtractions = [
@@ -2033,6 +2227,7 @@ def unimpaired_NEW_BULLARDS(df_full_gauge_data):
     return df_unimpaired
 
 
+# Note this is one of the most computationally extensive function in yuba-bear
 def unimpaired_FERC():
     """Calculate the unimpaired flow using I_LCBRF sheet for Texas, Fall, and Rucker Creeks
      Follows the logic from CS3_I_LCBRF_Rev2022G.xlsm
@@ -2116,21 +2311,36 @@ def unimpaired_11418500(df_full_gauge_data):
          Unpaired flow for current station
      """
 
+    # 11418500: DEER C NR SMARTSVILLE CA
+    # CSD: CASCADE DITCH (NID=DC102, CDEC=CSD)
+    # DCN: DS CANAL (NID=DC145, CDEC=DCN)
+    # SNOW_MOUNTAIN: SNOW MOUNTAIN DITCH
+    # DC-131: NEWTOWN CANAL - NID DC 131
+    # DC-140: TUNNEL CANAL - NID DC 140
+    # DC-127: KEYSTONE CANAL - DC127
+    # CHINA_DITCH: CHINA DITCH
+    # DC-183: CHINA UNION CANAL - DC183
+    # SCOTF_evap: SCOTTS FLAT RESERVOIR EVAPORATION
+    # SCOTTS_FLAT: SCOTTS FLAT RESERVOIR STORAGE (CDEC = SFL)
+    # DS_CANAL_SPILLS_I_DER001: DS CANAL SPILLS TO WOLF CREEK AND FRENCH RAVINE
+    # 11414205: DEER C PH NR WASHINGTON CA
+    # EXCELSIOR_DITCH: EXCELSIOR DITCH
+
     df_unimpaired = unimpaired_flows(
-        df_full_gauge_data["11418500_I_DER001"],
+        df_full_gauge_data["11418500"],
         fl_additions = [
             df_full_gauge_data['CSD'].fillna(0).clip(lower=0) * (1 - 0.2 * 0.15),
             df_full_gauge_data['DCN'].fillna(0).clip(lower=0),
             0.9 * (df_full_gauge_data['SNOW_MOUNTAIN'].fillna(0).clip(lower=0)),
             0.9 * (df_full_gauge_data['DC-131'].fillna(0).clip(lower=0)),
-            0.9 * (df_full_gauge_data['DC-140_I_DER001'].fillna(0).clip(lower=0)),
+            0.9 * (df_full_gauge_data['DC-140'].fillna(0).clip(lower=0)),
             0.9 * (df_full_gauge_data['DC-127'].fillna(0).clip(lower=0)),
             0.9 * (df_full_gauge_data['CHINA_DITCH'].fillna(0).clip(lower=0)),
             0.9 * (df_full_gauge_data['DC-183'].fillna(0).clip(lower=0)),
             df_full_gauge_data["SCOTF_evap"].clip(lower=0).fillna(0)
         ],
         fl_storages = [
-            df_full_gauge_data["SCOTTS_FLAT_I_DER001"].fillna(0).clip(lower=0)
+            df_full_gauge_data["SCOTTS_FLAT"].fillna(0).clip(lower=0)
 
         ],
         fl_subtractions = [
@@ -2146,19 +2356,19 @@ def unimpaired_11418500(df_full_gauge_data):
     water_year = df_unimpaired.index.map(lambda x: x.year if x.month < 10 else (x.year + 1))
 
     df_unimpaired.loc[(
-        df_full_gauge_data['11418500_I_DER001'].isna() |
+        df_full_gauge_data['11418500'].isna() |
         df_full_gauge_data["SCOTF_evap"].isna() |
-        df_full_gauge_data["SCOTTS_FLAT_I_DER001"].isna() |
+        df_full_gauge_data["SCOTTS_FLAT"].isna() |
         df_full_gauge_data['CSD'].isna() |
         df_full_gauge_data['CHINA_DITCH'].isna() |
-        (df_full_gauge_data['DC-131'].isna() & (water_year > 1980)) | 
-        (df_full_gauge_data['DC-140_I_DER001'].isna() & (water_year > 1980)) | 
-        (df_full_gauge_data['DC-127'].isna() & (water_year > 1980)) | 
-        (df_full_gauge_data['DC-183'].isna() & (water_year > 1980)) | 
+        (df_full_gauge_data['DC-131'].isna() & (water_year > 1980)) |
+        (df_full_gauge_data['DC-140'].isna() & (water_year > 1980)) |
+        (df_full_gauge_data['DC-127'].isna() & (water_year > 1980)) |
+        (df_full_gauge_data['DC-183'].isna() & (water_year > 1980)) |
         df_full_gauge_data['DCN'].isna() |
         df_full_gauge_data['EXCELSIOR_DITCH'].isna() |
         df_full_gauge_data['SNOW_MOUNTAIN'].isna() |
         df_full_gauge_data['11414205'].isna()
     ),] = pd.NA
-    
+
     return df_unimpaired
